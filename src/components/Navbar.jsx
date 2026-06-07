@@ -30,33 +30,48 @@ function NavItem({ item, isActive, onClick }) {
   const magnetic = useMagnetic(0.25);
 
   return (
-    <motion.button
+    <div
       ref={magnetic.ref}
       onMouseMove={magnetic.onMouseMove}
       onMouseLeave={magnetic.onMouseLeave}
-      onClick={onClick}
-      data-magnetic
-      className={`px-5 py-2 rounded-full text-sm font-medium relative elastic-all ${isActive
-        ? 'text-white'
-        : 'text-charcoal/60 hover:text-charcoal'
-        }`}
+      className="relative flex items-center justify-center"
     >
-      {isActive && (
-        <motion.div
-          layoutId="activeNavPill"
-          className="absolute inset-0 bg-charcoal rounded-full"
-          transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-        />
-      )}
-      <span className="relative z-10">{item.name}</span>
-    </motion.button>
+      <button
+        onClick={onClick}
+        className={`px-5 py-2 rounded-full text-sm font-medium relative block transition-colors duration-300 outline-none ${
+          isActive ? 'text-white' : 'text-charcoal/60 hover:text-charcoal'
+        }`}
+      >
+        {/* Background Pill dengan fix border radius */}
+        {isActive && (
+          <motion.div
+            layoutId="activeNavPill"
+            className="absolute inset-0 bg-charcoal"
+            style={{ borderRadius: 9999 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+          />
+        )}
+        
+        {/* Teks dengan animasi magnetic */}
+        <motion.span 
+          style={{ x: magnetic.x, y: magnetic.y }}
+          className="relative z-10 block"
+        >
+          {item.name}
+        </motion.span>
+      </button>
+    </div>
   );
 }
 
-export default function Navbar({ activeSection }) {
+export default function Navbar({ activeSection, onNavClick }) {
   const scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (onNavClick) {
+      onNavClick(id);
+    } else {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
@@ -73,9 +88,12 @@ export default function Navbar({ activeSection }) {
             href="#"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            data-magnetic
-            onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="text-xl font-bold tracking-tighter text-charcoal font-[var(--font-display)]"
+            onClick={(e) => { 
+              e.preventDefault(); 
+              if (onNavClick) onNavClick('hero'); 
+              else window.scrollTo({ top: 0, behavior: 'smooth' }); 
+            }}
+            className="text-xl font-bold tracking-tighter text-charcoal font-[var(--font-display)] transition-colors duration-300"
           >
             Sayyidina<span className="text-gradient-violet">.</span>
           </motion.a>
@@ -100,8 +118,7 @@ export default function Navbar({ activeSection }) {
               href="https://github.com/RexCrowSS1"
               target="_blank"
               rel="noreferrer"
-              data-magnetic
-              className="text-charcoal/50 hover:text-violet elastic-all"
+              className="text-charcoal/50 hover:text-violet transition-colors duration-300"
             >
               <GithubIcon />
             </motion.a>
@@ -111,8 +128,7 @@ export default function Navbar({ activeSection }) {
               href="https://www.linkedin.com/in/sayyidina-anshari-ahmad-17b8a5414"
               target="_blank"
               rel="noreferrer"
-              data-magnetic
-              className="text-charcoal/50 hover:text-violet elastic-all"
+              className="text-charcoal/50 hover:text-violet transition-colors duration-300"
             >
               <LinkedinIcon />
             </motion.a>

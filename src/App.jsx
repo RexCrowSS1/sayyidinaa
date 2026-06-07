@@ -186,6 +186,7 @@ function App() {
   const [activeSection, setActiveSection] = useState('hero');
   const [marqueeSpeed, setMarqueeSpeed] = useState(1);
   const mainRef = useRef(null);
+  const isNavigating = useRef(false);
 
   // ─── Lock body scroll during loading ───
   useEffect(() => {
@@ -230,7 +231,7 @@ function App() {
 
       const observer = new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting && !isNavigating.current) {
             setActiveSection(id);
           }
         },
@@ -249,6 +250,7 @@ function App() {
     // Track scroll velocity and adjust marquee speed
     let lastScrollTop = 0;
     let velocityTimeout;
+    let scrollEndTimeout;
 
     const handleScroll = () => {
       const st = window.scrollY;
@@ -262,14 +264,39 @@ function App() {
       // Decay back to normal speed
       clearTimeout(velocityTimeout);
       velocityTimeout = setTimeout(() => setMarqueeSpeed(1), 150);
+
+      // Release navigation lock shortly after scroll stops
+      if (isNavigating.current) {
+        clearTimeout(scrollEndTimeout);
+        scrollEndTimeout = setTimeout(() => {
+          isNavigating.current = false;
+        }, 150);
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
       clearTimeout(velocityTimeout);
+      clearTimeout(scrollEndTimeout);
     };
   }, []);
+
+  const handleNavClick = (id) => {
+    isNavigating.current = true;
+    setActiveSection(id);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    } else if (id === 'hero') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    // Safety fallback in case scroll event doesn't fire
+    setTimeout(() => {
+      isNavigating.current = false;
+    }, 1500);
+  };
 
   // ─── GSAP: Card-stack peel reveal for Contact section ───
   useEffect(() => {
@@ -346,7 +373,7 @@ function App() {
       />
 
       {/* Navbar */}
-      <Navbar activeSection={activeSection} />
+      <Navbar activeSection={activeSection} onNavClick={handleNavClick} />
 
       {/* ═══ Main content with fluid background ═══ */}
       <motion.main
